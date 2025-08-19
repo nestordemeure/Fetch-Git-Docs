@@ -171,7 +171,7 @@ def write_agents_md(results: List[Dict[str, Any]], output_path: Path) -> None:
     successful_results = [r for r in results if r['success']]
     
     content = "# Available Documentation\n\n"
-    content += "Docs available on this machine.\n\n"
+    content += "You can check the following folders for documentation:\n\n"
     
     for result in successful_results:
         content += f"- **{result['name']}** — {result['description']}\n"

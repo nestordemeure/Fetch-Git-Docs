@@ -15,11 +15,12 @@ description = "Docs for my project"
 # documentation_folder = "/docs"  # optional; defaults to repo root
 ```
 
-Optionally specify where to save all documentation repositories:
+Optionally specify where to save all documentation repositories and whether to display individual documentation folders:
 
 ```toml
 [settings]
 destination_root = "/absolute/where/you/want/repositories"
+individual_docs_paths = false
 ```
 
 ## Importing Repositories
@@ -49,7 +50,7 @@ Global config (`~/.claude/settings.json`):
 ```json
 {
   "permissions": {
-    "additionalDirectories": ["/path/to/docs1", "/path/to/docs2"]
+    "additionalDirectories": ["/path/to/docs"]
   }
 }
 ```
@@ -59,7 +60,7 @@ Project-local config (`.claude/settings.json`):
 ```json
 {
   "permissions": {
-    "additionalDirectories": ["/path/to/docs1", "/path/to/docs2"]
+    "additionalDirectories": ["/path/to/docs"]
   }
 }
 ```
@@ -67,7 +68,7 @@ Project-local config (`.claude/settings.json`):
 One-off for this project/session:
 
 ```bash
-claude --add-dir "/path/to/docs1" "/path/to/docs2"
+claude --add-dir "/path/to/docs"
 ```
 
 ### Gemini CLI
@@ -82,7 +83,7 @@ Global config (`~/.gemini/settings.json`):
 
 ```json
 {
-  "includeDirectories": ["/path/to/docs1", "/path/to/docs2"],
+  "includeDirectories": ["/path/to/docs"],
   "loadMemoryFromIncludeDirectories": true
 }
 ```
@@ -91,7 +92,7 @@ Project-local config (`.gemini/settings.json`):
 
 ```json
 {
-  "includeDirectories": ["/path/to/docs1", "/path/to/docs2"],
+  "includeDirectories": ["/path/to/docs"],
   "loadMemoryFromIncludeDirectories": true
 }
 ```
@@ -99,5 +100,5 @@ Project-local config (`.gemini/settings.json`):
 One-off for this session:
 
 ```bash
-gemini --include-directories /path/to/docs1,/path/to/docs2
+gemini --include-directories /path/to/docs
 ```

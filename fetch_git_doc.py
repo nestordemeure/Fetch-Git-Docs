@@ -175,65 +175,73 @@ def write_agents_md(results: List[Dict[str, Any]], output_path: Path) -> None:
     
     for result in successful_results:
         content += f"- **{result['name']}** — {result['description']}\n"
-        content += f"  Docs path: {result['docs_path']}\n\n"
+        content += f"  Docs path: `{result['docs_path']}`\n\n"
     
     with open(output_path, 'w') as f:
         f.write(content)
 
 
-def print_integration_banner(results: List[Dict[str, Any]], agents_md_path: Path) -> None:
+def print_integration_banner(results: List[Dict[str, Any]], agents_md_path: Path, individual_docs_paths: bool, destination_root: Path) -> None:
     successful_results = [r for r in results if r['success']]
     failed_count = len([r for r in results if not r['success']])
     
-    print(f"\nAll set! {len(successful_results)} succeeded, {failed_count} failed.")
+    print(f"All set! {len(successful_results)} succeeded, {failed_count} failed.")
     print(f"AGENTS.md written to: {agents_md_path}")
-    
     existing_docs_paths = [str(r['docs_path']) for r in successful_results if r['docs_exists']]
     
     if existing_docs_paths:
-        print("\nDocs folders:")
-        for path in existing_docs_paths:
-            print(f"  {path}")
+        if individual_docs_paths:
+            print("Docs folders:")
+            for path in existing_docs_paths:
+                print(f"  {path}")
+        else:
+            print(f"Docs folders: {str(destination_root)}")
         
-        print("\nHow to make these readable by your agents:")
+        if individual_docs_paths:
+            paths_json = ', '.join(f'"{p}"' for p in existing_docs_paths)
+            
+            print("\n# Claude Code")
+            print()
+            print(f"Import AGENTS.md: @{agents_md_path}")
+            print()
+            print("One-off:")
+            print(f"  claude --add-dir {' '.join(f'"{p}"' for p in existing_docs_paths)}")
+            print()
+            print("Config (.claude/settings.json):")
+            print(f'  {{ "permissions": {{ "additionalDirectories": [{paths_json}] }} }}')
+            
+            print("\n# Gemini CLI")
+            print()
+            print(f"Import AGENTS.md: @{agents_md_path}")
+            print()
+            print("One-off:")
+            print(f"  gemini --include-directories {','.join(existing_docs_paths)}")
+            print()
+            print("Config (.gemini/settings.json):")
+            print(f'  {{ "includeDirectories": [{paths_json}], "loadMemoryFromIncludeDirectories": true }}')
         
-        paths_str = ' '.join(f'"{p}"' for p in existing_docs_paths)
-        paths_json = ', '.join(f'"{p}"' for p in existing_docs_paths)
-        
-        print("\n• Claude Code (examples)")
-        print(f"  One-off for this project/session:")
-        print(f"    claude --add-dir {paths_str}")
-        
-        print(f"  Project-local config:")
-        print(f"    mkdir -p .claude && cat > .claude/settings.json <<'JSON'")
-        print(f"    {{ \"additionalDirectories\": [{paths_json}] }}")
-        print(f"    JSON")
-        
-        print(f"  Global config:")
-        print(f"    mkdir -p ~/.claude && ${{EDITOR:-vi}} ~/.claude/settings.json")
-        print(f"    # Add or merge:")
-        print(f"    # {{ \"additionalDirectories\": [{paths_json}] }}")
-        
-        print("\n• Gemini CLI (examples)")
-        paths_csv = ','.join(existing_docs_paths)
-        print(f"  One-off for this session:")
-        print(f"    gemini --include-directories {paths_csv}")
-        
-        print(f"  Project-local config:")
-        print(f"    mkdir -p .gemini && cat > .gemini/settings.json <<'JSON'")
-        print(f"    {{ \"includeDirectories\": [{paths_json}] }}")
-        print(f"    JSON")
-        
-        print(f"  Global config:")
-        print(f"    mkdir -p ~/.gemini && ${{EDITOR:-vi}} ~/.gemini/settings.json")
-        print(f"    # Add or merge:")
-        print(f"    # {{ \"includeDirectories\": [{paths_json}] }}")
-        
-        print("\nHow to import AGENTS.md:")
-        print(f"• Claude Code: After adding the directory, ask Claude to open \"{agents_md_path}\".")
-        print(f"• Gemini CLI: Use your CLI's file command to read \"{agents_md_path}\".")
-        
-        print("\nNote: These command patterns are examples. Users should adapt them to their installed CLIs and versions.")
+        else:
+            repo_root = str(destination_root)
+            
+            print("\n# Claude Code")
+            print()
+            print(f"Import AGENTS.md: @{agents_md_path}")
+            print()
+            print("One-off:")
+            print(f'  claude --add-dir "{repo_root}"')
+            print()
+            print("Config (.claude/settings.json):")
+            print(f'  {{ "permissions": {{ "additionalDirectories": ["{repo_root}"] }} }}')
+            
+            print("\n# Gemini CLI")
+            print()
+            print(f"Import AGENTS.md: @{agents_md_path}")
+            print()
+            print("One-off:")
+            print(f'  gemini --include-directories {repo_root}')
+            print()
+            print("Config (.gemini/settings.json):")
+            print(f'  {{ "includeDirectories": ["{repo_root}"], "loadMemoryFromIncludeDirectories": true }}')
 
 
 def main():
@@ -247,6 +255,7 @@ def main():
     
     settings = config.get('settings', {})
     destination_root = Path(settings.get('destination_root', './repositories')).resolve()
+    individual_docs_paths = settings.get('individual_docs_paths', False)
     
     repositories = config.get('repositories', [])
     if not repositories:
@@ -280,7 +289,7 @@ def main():
     successful_count = len([r for r in results if r['success']])
     print(f"Generated AGENTS.md with {successful_count} entries")
     
-    print_integration_banner(results, agents_md_path)
+    print_integration_banner(results, agents_md_path, individual_docs_paths, destination_root)
     
     failed_count = len([r for r in results if not r['success']])
     sys.exit(1 if failed_count > 0 else 0)

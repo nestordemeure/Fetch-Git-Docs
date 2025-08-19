@@ -1,0 +1,9 @@
+[settings]
+destination_root = "./repositories"
+
+[[repositories]]
+name = "NERSC documentation"
+url = "https://gitlab.com/NERSC/nersc.gitlab.io"
+description = "Documentation for users of the NERSC supercomputers"
+branch = "main"
+documentation_folder = "/docs"
